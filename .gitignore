@@ -1,0 +1,18 @@
+# Imagens e discos de VM
+*.iso
+*.ova
+*.ovf
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.vbox
+*.vbox-prev
+*.sav
+downloads/
+
+# Segredos
+*.key
+*.pem
+.env
+senhas*
