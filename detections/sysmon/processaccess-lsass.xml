@@ -1,0 +1,20 @@
+<!--
+  Coleta do evento 10 do Sysmon (ProcessAccess) só para o LSASS.
+  A configuração SwiftOnSecurity traz o bloco ProcessAccess vazio, então o evento 10 não é gerado.
+  aplicar-processaccess.ps1 troca aquele bloco por este.
+-->
+<Blocos>
+  <RuleGroup name="" groupRelation="or">
+    <ProcessAccess onmatch="include">
+      <TargetImage condition="image">lsass.exe</TargetImage>
+    </ProcessAccess>
+  </RuleGroup>
+  <!-- Consultas sem leitura de memória e o próprio Defender: volume alto, sem valor para a detecção -->
+  <RuleGroup name="" groupRelation="or">
+    <ProcessAccess onmatch="exclude">
+      <GrantedAccess condition="is">0x1000</GrantedAccess>
+      <GrantedAccess condition="is">0x1400</GrantedAccess>
+      <SourceImage condition="begin with">C:\ProgramData\Microsoft\Windows Defender\Platform\</SourceImage>
+    </ProcessAccess>
+  </RuleGroup>
+</Blocos>
