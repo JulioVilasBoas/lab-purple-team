@@ -44,7 +44,7 @@ Das 16 regras, 12 dispararam. As outras 4 só foram testadas com eventos sintét
 | 100090 | O Defender bloqueou o ataque 9 antes de o `rundll32` rodar |
 | 100091 | O ajuste do Sysmon (passo 2) não foi aplicado, então o evento 10 não foi coletado |
 
-**Uso normal:** a validação principal contra falso positivo usou eventos sintéticos, em um Wazuh 4.14.12 separado: 24 cenários de uso normal, além de 21 com os padrões dos ataques. No uso normal sintético, só dispararam as regras de contexto 100010, 100031 e 100070. Depois do reteste, um teste curto de uso normal na VM não acrescentou alertas das regras próprias. A duração e as ações não foram registradas, e o roteiro completo da seção 4 ainda não foi executado.
+**Uso normal:** a validação principal contra falso positivo usou eventos sintéticos, em um Wazuh 4.14.12 separado: 24 cenários de uso normal, além de 21 com os padrões dos ataques. No uso normal sintético, só dispararam as regras de contexto 100010, 100031 e 100070. Depois do reteste, cerca de 25 minutos de uso normal na VM não acrescentaram alertas das regras próprias. As ações não foram registradas, e o roteiro completo da seção 4 ainda não foi executado.
 
 ## 1. Instalar as regras no Wazuh
 
