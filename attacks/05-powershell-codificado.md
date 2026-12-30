@@ -9,4 +9,4 @@ Execução de um comando PowerShell inofensivo passado em Base64 (parâmetro `-E
 ## Resultado medido: PARCIAL
 Fonte de detecção: **Sysmon** (evento 1) e as regras padrão do Wazuh para PowerShell.
 
-O Wazuh viu o processo e gerou alertas genéricos ("Windows PowerShell", "A process was created"), mas na configuração padrão **não sinalizou a codificação/ofuscação em si**. A detecção específica do `-EncodedCommand` (e da linha de comando longa em Base64) é uma oportunidade clara de regra própria.
+O Wazuh viu o processo e gerou alertas genéricos ("Windows PowerShell", "A process was created"), mas na configuração padrão **não sinalizou a codificação/ofuscação em si**. A detecção específica do `-EncodedCommand` (e da linha de comando longa em Base64) é feita pela regra própria 100050.

@@ -11,4 +11,4 @@ Tentativas de autenticação SMB contra a conta `labalvo` com uma lista reduzida
 ## Resultado medido: DETECTADO
 Fonte de detecção: **Windows Security** — evento `4625` (falha de logon), 4 ocorrências registradas como alertas no Wazuh.
 
-Observação de fidelidade: na configuração padrão, cada falha aparece como um evento isolado. Não há, por padrão, correlação que agrupe as tentativas e as classifique como um ataque de força bruta. Essa correlação é um ganho previsto para as regras próprias.
+Observação de fidelidade: na configuração padrão, cada falha aparece como um evento isolado. O Wazuh tem uma correlação padrão (regra 60204), mas ela exige 8 falhas da mesma origem em 4 minutos, e o teste gerou 4. A regra própria 100020 trata esse caso.

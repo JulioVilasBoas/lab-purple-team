@@ -11,4 +11,4 @@ Autenticação bem-sucedida na conta de teste depois de descoberta a senha no at
 ## Resultado medido: DETECTADO
 Fonte de detecção: **Windows Security** — evento `4624` (logon bem-sucedido), registrado como alerta no Wazuh.
 
-Observação de fidelidade: o logon bem-sucedido é visto, mas na configuração padrão não há vínculo entre ele e as falhas anteriores do ataque 02. A correlação "falhas seguidas de sucesso na mesma conta" é um ganho previsto para as regras próprias.
+Observação de fidelidade: o logon bem-sucedido é visto, mas na configuração padrão não há vínculo entre ele e as falhas anteriores do ataque 02. A correlação "falhas seguidas de sucesso na mesma conta" é feita pela regra própria 100030.
