@@ -16,3 +16,5 @@ Observação de fidelidade: na configuração padrão, cada falha aparece como u
 ## Reteste com as regras próprias (30/12/2026)
 Resultado: **DETECTADO**
 - **100020** (nível 10), 2 alertas: `Brute force: várias falhas de logon na conta labalvo a partir de 192.168.56.30`
+
+Diferença em relação à linha de base: as 6 senhas erradas foram tentadas uma a uma, e não a partir de uma lista, porque a lentidão da VM interrompia a execução com lista.

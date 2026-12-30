@@ -55,6 +55,7 @@ São 16 regras do Wazuh em [`detections/wazuh/local_rules.xml`](detections/wazuh
 - **Falsos positivos:** a validação contra uso normal foi feita com 24 cenários sintéticos em um Wazuh separado, não com uso real da VM.
 - **LSASS:** o Defender bloqueou o ataque 9 antes de o `rundll32` rodar. A detecção veio do evento do Defender. O evento 10 do Sysmon não foi coletado, e as regras que olham a linha de comando (100090) e o acesso à memória (100091) não foram exercitadas.
 - **Regra 100070:** no reteste ela disparou uma vez, para o `sihost.exe` gravando em `RunNotification`, que não é a chave Run. Quem detectou o ataque 7 foi a 100071.
+- **Comparação:** as duas rodadas não foram idênticas. No reteste, o ataque 5 usou a abreviação `-enc` em vez de `-EncodedCommand`, e as senhas do ataque 2 foram tentadas uma a uma.
 - **Escala:** são 10 técnicas, uma execução por rodada e uma única vítima. O resultado não mede a cobertura em um ambiente real.
 
 ## Reproduzir

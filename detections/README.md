@@ -34,7 +34,7 @@ O ATT&CK revogou o T1070.001 em 2026 e o substituiu pelo T1685.005 (*Clear Windo
 
 ## Situação dos testes
 
-**Ataques reais:** em 30/12/2026 as regras foram instaladas na `pt-wazuh` e os 10 ataques foram repetidos. Cada um gerou alerta de pelo menos uma regra própria. O resultado está na [matriz](../README.md#matriz-de-detecção-antes-e-depois).
+**Ataques reais:** em 30/12/2026 as regras foram instaladas na `pt-wazuh` e os 10 ataques foram repetidos, aproximadamente entre 16h08 e 16h29. Cada um gerou alerta de pelo menos uma regra própria. O resultado está na [matriz](../README.md#matriz-de-detecção-antes-e-depois).
 
 Das 16 regras, 12 dispararam. As outras 4 só foram testadas com eventos sintéticos:
 
