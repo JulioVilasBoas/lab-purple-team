@@ -17,4 +17,7 @@ Fontes de detecção:
 
 ## Reteste com as regras próprias (30/12/2026)
 Resultado: **DETECTADO**, agora ligado ao brute force anterior
+
+Horário dos alertas (UTC-3): 16:19:07.
+
 - **100041** (nível 15), 1 alerta: `Possível comprometimento: sessão RDP na conta labalvo a partir de 192.168.56.30 após brute force`

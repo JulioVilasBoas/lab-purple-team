@@ -12,4 +12,7 @@ Fonte de detecção: **Windows Security** — evento `4698` (tarefa agendada cri
 
 ## Reteste com as regras próprias (30/12/2026)
 Resultado: **DETECTADO** (tarefa `LabTest2`)
+
+Horário dos alertas (UTC-3): 16:24:50.
+
 - **100080** (nível 8), 1 alerta: `Tarefa agendada \LabTest2 criada por labadmin`

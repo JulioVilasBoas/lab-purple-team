@@ -11,6 +11,9 @@ Fonte de detecção: **Sysmon** — evento `13` (Registry value set). A regra pa
 
 ## Reteste com as regras próprias (30/12/2026)
 Resultado: **DETECTADO**
+
+Horário dos alertas (UTC-3): 16:24:19 (regra 100071).
+
 - **100071** (nível 10), 1 alerta: `Persistência: C:\Windows\system32\reg.exe gravou notepad.exe na chave Run`
 
 A 100070 (nível 5) também gerou 1 alerta, mas para outro evento: o `sihost.exe`, do próprio Windows, gravou `StartupTNotiLabTest2` em `RunNotification`. Não é a chave Run, então não conta como detecção.

@@ -12,4 +12,7 @@ Fonte de detecção: **Windows Security** — evento `4720` (conta de usuário c
 
 ## Reteste com as regras próprias (30/12/2026)
 Resultado: **DETECTADO** (conta `labtest2`)
+
+Horário dos alertas (UTC-3): 16:23:29.
+
 - **100060** (nível 10), 1 alerta: `Conta local labtest2 criada por labadmin`
