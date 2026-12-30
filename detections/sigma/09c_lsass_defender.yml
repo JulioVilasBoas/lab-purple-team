@@ -1,0 +1,27 @@
+title: Defender bloqueou acesso a credenciais do LSASS
+id: 99b9a0c6-6c4f-5e44-90a6-59e90bb14238
+status: experimental
+description: Detecção (1116) ou ação (1117) do Microsoft Defender relacionada ao LSASS.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    product: windows
+    service: windefend
+detection:
+    selection_evento:
+        EventID:
+            - 1116
+            - 1117
+    selection_nome:
+        ThreatName|contains: 'lsass'
+    selection_caminho:
+        Path|contains:
+            - 'lsass'
+            - 'comsvcs'
+    condition: selection_evento and (selection_nome or selection_caminho)
+falsepositives:
+    - Teste de segurança autorizado
+level: high

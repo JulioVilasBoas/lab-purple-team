@@ -1,0 +1,103 @@
+title: Falha de logon remoto no Windows
+id: bd7a822f-45ba-5f78-95be-b6dbd18b5347
+status: experimental
+description: Falha de logon vinda de outra máquina. Serve de base para a correlação.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.credential-access
+    - attack.t1110.001
+name: falha_logon_remoto
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4625
+        IpAddress|exists: true
+    filter_local:
+        IpAddress:
+            - '-'
+            - '127.0.0.1'
+            - '::1'
+    condition: selection and not filter_local
+falsepositives:
+    - Senha digitada errada
+level: low
+---
+title: Brute force contra uma conta do Windows
+id: d05fbec6-dc3b-537a-bb22-dc47ac7cca4e
+status: experimental
+description: Quatro ou mais falhas de logon na mesma conta, a partir da mesma origem, em cinco minutos.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.credential-access
+    - attack.t1110.001
+name: brute_force_conta
+correlation:
+    type: event_count
+    rules:
+        - falha_logon_remoto
+    group-by:
+        - IpAddress
+        - TargetUserName
+    timespan: 5m
+    condition:
+        gte: 4
+falsepositives:
+    - Serviço ou unidade mapeada com senha antiga
+level: medium
+---
+title: Logon com sucesso a partir de outra máquina
+id: 25344370-b616-5085-9bea-4a0e4dd6b817
+status: experimental
+description: Logon de rede ou RDP concluído. Serve de base para a correlação.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.initial-access
+    - attack.t1078
+name: sucesso_logon_remoto
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType:
+            - 3
+            - 10
+    filter_local:
+        IpAddress:
+            - '-'
+            - '127.0.0.1'
+            - '::1'
+    condition: selection and not filter_local
+falsepositives:
+    - Uso legítimo de compartilhamentos e RDP
+level: informational
+---
+title: Conta comprometida após brute force
+id: 1e88ae3f-f7fa-5df9-a7c4-d49d49676235
+status: experimental
+description: Brute force seguido de logon com sucesso na mesma conta e a partir da mesma origem.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.credential-access
+    - attack.initial-access
+    - attack.t1110.001
+    - attack.t1078
+correlation:
+    type: temporal_ordered
+    rules:
+        - brute_force_conta
+        - sucesso_logon_remoto
+    group-by:
+        - IpAddress
+        - TargetUserName
+    timespan: 10m
+falsepositives:
+    - Usuário que erra a senha quatro vezes e depois acerta
+level: high

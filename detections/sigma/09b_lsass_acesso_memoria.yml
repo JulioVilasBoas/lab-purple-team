@@ -1,0 +1,31 @@
+title: Leitura da memória do LSASS
+id: 66b3ea98-d96b-5c68-8891-5548dd83714f
+status: experimental
+description: Processo abre o LSASS com PROCESS_VM_READ (0x10). Exige a coleta do evento 10 do Sysmon descrita em detections/sysmon.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_access
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|re|i: '^0x[0-9a-f]*[13579bdf][0-9a-f]$'
+    filter_windows:
+        SourceImage:
+            - 'C:\Windows\System32\csrss.exe'
+            - 'C:\Windows\System32\wininit.exe'
+            - 'C:\Windows\System32\lsass.exe'
+            - 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+    filter_defender:
+        SourceImage|startswith:
+            - 'C:\ProgramData\Microsoft\Windows Defender\Platform\'
+            - 'C:\Program Files\Windows Defender\'
+        SourceImage|endswith: '\MsMpEng.exe'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - Outros produtos de segurança e de monitoramento
+level: high

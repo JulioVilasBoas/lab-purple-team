@@ -1,0 +1,30 @@
+title: Logon de rede via NTLM a partir de outra máquina
+id: c86c57c5-7b9d-5276-8076-35b908a07907
+status: experimental
+description: Logon de rede com NTLM e conta de usuário, incomum em estações que não servem arquivos.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.initial-access
+    - attack.lateral-movement
+    - attack.t1078
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType: 3
+        AuthenticationPackageName: NTLM
+    filter_local:
+        IpAddress:
+            - '-'
+            - '127.0.0.1'
+            - '::1'
+    filter_contas:
+        - TargetUserName: 'ANONYMOUS LOGON'
+        - TargetUserName|endswith: '$'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - Acesso legítimo a compartilhamentos em rede sem domínio
+level: medium

@@ -1,0 +1,25 @@
+title: Sessão RDP a partir de outra máquina
+id: 0e23a890-8dfe-525b-8e47-ddb871473f48
+status: experimental
+description: Logon remoto interativo (tipo 10) com origem diferente da própria máquina.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.lateral-movement
+    - attack.t1021.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType: 10
+    filter_local:
+        IpAddress:
+            - '-'
+            - '127.0.0.1'
+            - '::1'
+    condition: selection and not filter_local
+falsepositives:
+    - Administração remota autorizada
+level: medium

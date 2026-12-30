@@ -1,0 +1,25 @@
+title: Tarefa agendada criada por usuário
+id: ee20dbfe-e87d-52f9-a5f1-cc9a4b96a7a0
+status: experimental
+description: Tarefa agendada criada fora da pasta Microsoft e por conta diferente de SYSTEM.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1053.005
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4698
+    filter_system:
+        SubjectUserSid: 'S-1-5-18'
+    filter_windows:
+        TaskName|startswith: '\Microsoft\'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - Instaladores e atualizadores executados pelo usuário
+level: medium

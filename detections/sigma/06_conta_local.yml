@@ -1,0 +1,19 @@
+title: Conta local criada
+id: ba1bfdc0-efc1-5602-a068-0bd2cc019204
+status: experimental
+description: Criação de conta de usuário em uma estação Windows.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.persistence
+    - attack.t1136.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4720
+    condition: selection
+falsepositives:
+    - Criação de conta pela equipe de suporte
+level: medium

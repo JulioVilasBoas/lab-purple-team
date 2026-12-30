@@ -1,0 +1,44 @@
+title: Assinatura ET SCAN do Suricata
+id: 56d5a8d5-6479-5529-b79a-2b7a7d0e33bd
+status: experimental
+description: Alerta individual de varredura do conjunto ET Open. Serve de base para a correlação.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.discovery
+    - attack.t1046
+name: et_scan
+logsource:
+    product: suricata
+    service: eve
+detection:
+    selection:
+        event_type: alert
+        alert.signature|startswith: 'ET SCAN '
+    condition: selection
+falsepositives:
+    - Conexões administrativas (por exemplo, SSH) que acionam uma assinatura isolada
+level: low
+---
+title: Varredura de serviços em várias portas
+id: 4d6fe97a-1b2e-5dcd-bda5-5bf6e4236782
+status: experimental
+description: A mesma origem aciona assinaturas ET SCAN em quatro ou mais portas em dois minutos.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.discovery
+    - attack.t1046
+correlation:
+    type: value_count
+    rules:
+        - et_scan
+    group-by:
+        - src_ip
+    timespan: 2m
+    condition:
+        gte: 4
+        field: dest_port
+falsepositives:
+    - Scanner de vulnerabilidades autorizado
+level: medium

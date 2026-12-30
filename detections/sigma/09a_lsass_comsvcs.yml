@@ -1,0 +1,19 @@
+title: Dump de memória via comsvcs.dll
+id: 2de3b03d-88fb-5d67-9101-9183e1e7ebdf
+status: experimental
+description: Uso da função MiniDump da comsvcs.dll, biblioteca nativa do Windows, na linha de comando.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        CommandLine|re|i: 'comsvcs(\.dll)?.{0,10}(minidump|#\D?0*24)'
+    condition: selection
+falsepositives:
+    - Improvável
+level: high

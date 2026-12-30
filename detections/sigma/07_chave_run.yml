@@ -1,0 +1,31 @@
+title: Chave Run gravada por ferramenta de linha de comando ou script
+id: ece03e98-f4e2-593a-ae32-4071f7becd8a
+status: experimental
+description: Persistência por chave Run gravada por reg, PowerShell ou outro interpretador, e não por um instalador.
+author: Júlio Vilas Boas
+date: 2026-12-30
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1547.001
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    selection:
+        TargetObject|contains: '\Microsoft\Windows\CurrentVersion\Run'
+        Image|endswith:
+            - '\reg.exe'
+            - '\regedit.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\cmd.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+    condition: selection
+falsepositives:
+    - Scripts de instalação ou de logon
+level: medium
