@@ -96,7 +96,7 @@ Use somente máquinas suas, em rede isolada.
 
 ## Limitações
 
-- **Falsos positivos:** a validação contra uso normal foi feita com 24 cenários sintéticos em um Wazuh separado, não com uso real da VM.
+- **Falsos positivos:** a validação contra uso normal teve 24 cenários sintéticos em um Wazuh separado e um teste curto de uso normal na VM. Nesse teste, a contagem de alertas das regras próprias não mudou em relação à do reteste. Foi uma checagem breve, sem registro da duração nem das ações, e não substitui um período longo de uso real.
 - **LSASS:** o Defender bloqueou o ataque 9 antes de o `rundll32` rodar. A detecção veio do evento do Defender. O evento 10 do Sysmon não foi coletado, e as regras que olham a linha de comando (100090) e o acesso à memória (100091) não foram exercitadas.
 - **Regra 100070:** no reteste ela disparou uma vez, para o `sihost.exe` gravando em `RunNotification`, que não é a chave Run. Quem detectou o ataque 7 foi a 100071.
 - **Comparação:** as duas rodadas não foram idênticas. No reteste, o ataque 5 usou a abreviação `-enc` em vez de `-EncodedCommand`, e as senhas do ataque 2 foram tentadas uma a uma.
@@ -104,7 +104,7 @@ Use somente máquinas suas, em rede isolada.
 
 ## Próximos passos
 
-- Executar o roteiro de uso normal na VM para medir falsos positivos com atividade real.
+- Executar o roteiro completo de uso normal na VM, por mais tempo e com as ações registradas, para medir falsos positivos.
 - Aplicar o ajuste do Sysmon (evento 10) e testar as regras 100090 e 100091.
 - Restringir a regra 100070 para não disparar em `RunNotification`.
 - Repetir as duas rodadas com comandos idênticos e mais de uma execução por técnica.
