@@ -1,0 +1,9 @@
+# Alterações sobre o suricata.yaml padrão (Suricata 8.0.9, PPA da OISF, regras ET Open).
+# HOME_NET contém só as máquinas protegidas, para que o atacante (192.168.56.30)
+# conte como EXTERNAL_NET nas regras ET Open.
+vars:
+  address-groups:
+    HOME_NET: "[192.168.56.10/32,192.168.56.20/32]"
+
+af-packet:
+  - interface: enp0s3   # rede host-only; no VirtualBox, modo promíscuo "permitir VMs"
