@@ -4,7 +4,7 @@
 |---|---|
 | [`wazuh/local_rules.xml`](wazuh/local_rules.xml) | 16 regras próprias, IDs 100010 a 100100 |
 | [`sigma/`](sigma/) | Regras equivalentes em Sigma |
-| [`sysmon/`](sysmon/) | Coleta do evento 10, exigida pela regra 100091 |
+| [`sysmon/`](sysmon/) | Coleta do evento 10, exigida pela regra 100091 (não aplicada no laboratório) |
 | `wazuh/*.conf`, `wazuh/auditoria-windows.ps1`, `suricata/` | Configuração usada na linha de base |
 
 ## O que cada regra faz
@@ -34,9 +34,17 @@ O ATT&CK revogou o T1070.001 em 2026 e o substituiu pelo T1685.005 (*Clear Windo
 
 ## Situação dos testes
 
-As regras foram carregadas em um Wazuh 4.14.12 separado e receberam **eventos sintéticos**, no formato enviado pelo agente: 21 cenários com os padrões dos ataques e 24 de uso normal. Todas dispararam nos cenários de ataque. No uso normal, só dispararam as de contexto: 100010, 100031 e 100070.
+**Ataques reais:** em 30/12/2026 as regras foram instaladas na `pt-wazuh` e os 10 ataques foram repetidos. Cada um gerou alerta de pelo menos uma regra própria. O resultado está na [matriz](../README.md#matriz-de-detecção-antes-e-depois).
 
-Isso confirma a lógica das regras, não a detecção no laboratório. **O reteste com os ataques reais ainda não foi feito**, por isso a matriz do README principal continua só com a linha de base. O ajuste do Sysmon foi gerado e conferido, mas ainda não foi aplicado em um Windows.
+Das 16 regras, 12 dispararam. As outras 4 só foram testadas com eventos sintéticos:
+
+| Regra | Por que não disparou no reteste |
+|---|---|
+| 100031 e 100040 | Os logons vieram depois do brute force, e as regras de correlação (100030 e 100041) têm prioridade |
+| 100090 | O Defender bloqueou o ataque 9 antes de o `rundll32` rodar |
+| 100091 | O ajuste do Sysmon (passo 2) não foi aplicado, então o evento 10 não foi coletado |
+
+**Uso normal:** a validação contra falso positivo foi feita só com eventos sintéticos, em um Wazuh 4.14.12 separado: 24 cenários de uso normal, além de 21 com os padrões dos ataques. No uso normal, só dispararam as regras de contexto 100010, 100031 e 100070. O roteiro da seção 4 ainda não foi executado na VM.
 
 ## 1. Instalar as regras no Wazuh
 
@@ -63,9 +71,9 @@ sudo systemctl is-active wazuh-manager
 
 Para desfazer, repita o `install` com `~/local_rules.bak` e reinicie.
 
-## 2. Ligar a coleta do evento 10 no Sysmon
+## 2. Ligar a coleta do evento 10 no Sysmon (opcional)
 
-A configuração SwiftOnSecurity deixa o evento 10 desligado. Sem este passo, a regra 100091 nunca dispara; as demais funcionam.
+A configuração SwiftOnSecurity deixa o evento 10 desligado. Sem este passo, a regra 100091 nunca dispara; as demais funcionam. O script foi conferido só na geração do arquivo: ainda não foi aplicado em um Windows.
 
 Na `pt-win`, com esta pasta e o `sysmonconfig-export.xml` acessíveis (por exemplo, por pasta compartilhada do VirtualBox), abra o PowerShell como administrador:
 
@@ -137,5 +145,6 @@ Se uma regra esperada não aparecer, registre como não detectado. Antes de muda
 - **100020:** quatro falhas é um limite baixo, escolhido pelo volume medido no laboratório. Em produção, uma unidade mapeada com senha antiga dispararia. Tentativas espalhadas por várias contas não contam aqui.
 - **100031:** logon de rede via NTLM é comum onde há compartilhamento de arquivos. Serve para estações, não para servidores.
 - **100050:** ferramentas de gestão também usam `-EncodedCommand`.
+- **100070:** herda da regra padrão 92300 um filtro que aceita qualquer chave começada por `Run`. No reteste, disparou para `RunNotification`, gravada pelo próprio Windows.
 - **100070 e 100071:** um executável próprio que grave direto na chave Run só gera a 100070, de nível 5.
 - **100091:** outros antivírus e ferramentas de monitoramento leem o LSASS e precisam de exceção.
