@@ -46,7 +46,7 @@ Os endereços são da rede host-only do laboratório e não têm valor fora dele
 | Tática | Técnica | Regra |
 |---|---|---|
 | Credential Access | T1110.001, Password Guessing | 100020 |
-| Initial Access / Defense Evasion | T1078, Valid Accounts | 100030 |
+| Initial Access | T1078, Valid Accounts | 100030 |
 | Lateral Movement | T1021.001, Remote Desktop Protocol | 100041 |
 
 ## Contenção
