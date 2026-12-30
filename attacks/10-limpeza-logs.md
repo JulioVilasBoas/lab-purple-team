@@ -12,4 +12,7 @@ Fonte de detecção: **Windows Security** — evento `1102` (log de auditoria de
 
 ## Reteste com as regras próprias (30/12/2026)
 Resultado: **DETECTADO**
+
+Horário aproximado (UTC-3): ≈16:29. Derivado da hora em que o ataque foi executado, porque os prints não mostram o horário do alerta.
+
 - **100100** (nível 12), 1 alerta: `Log de Segurança do Windows apagado por labadmin`

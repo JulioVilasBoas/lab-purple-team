@@ -22,5 +22,8 @@ Assinaturas que dispararam:
 
 ## Reteste com as regras próprias (30/12/2026)
 Resultado: **DETECTADO**
+
+Horário aproximado (UTC-3): ≈16:09. Derivado da hora em que o ataque foi executado, porque os prints não mostram o horário do alerta.
+
 - **100011** (nível 10), 2 alertas: `Varredura de serviços: 192.168.56.30 acionou assinaturas ET SCAN em várias portas de 192.168.56.20`
 - **100010** (nível 5), 10 alertas: um por assinatura ET SCAN, nas portas 445, 1433, 1521, 3306, 3389, 5432 e 5811
