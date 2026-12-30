@@ -1,0 +1,11 @@
+# 10 — Limpeza de logs
+
+- **Técnica MITRE ATT&CK:** T1070.001 — Indicator Removal: Clear Windows Event Logs
+- **Alvo / execução:** pt-win (192.168.56.20)
+- **Ferramenta:** `wevtutil cl Security`
+
+## O que foi feito
+Limpeza do log de eventos de Segurança do Windows, simulando a tentativa de um atacante de apagar rastros. Executado por último, por apagar os registros anteriores.
+
+## Resultado medido: DETECTADO
+Fonte de detecção: **Windows Security** — evento `1102` (log de auditoria de segurança foi limpo), registrado como alerta no Wazuh. Esse evento é gerado pelo próprio Windows no momento da limpeza e não é apagado por ela.
