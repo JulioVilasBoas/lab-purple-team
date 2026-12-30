@@ -1,6 +1,21 @@
 # lab-purple-team
 
-Laboratório purple team isolado para emular técnicas MITRE ATT&CK contra um Windows e medir a cobertura de detecção com Wazuh, Suricata e Sysmon.
+Laboratório purple team isolado: 10 técnicas MITRE ATT&CK contra um Windows, detectadas com Wazuh, Suricata, Sysmon e Defender.
+As 10 técnicas geraram alerta: 9 detectadas e 1 prevenida pelo Defender, cada uma com regra própria dedicada.
+As regras próprias correlacionam o brute force com o acesso, ajustam a severidade e mapeiam cada alerta ao ATT&CK.
+
+## Resultado: antes e depois
+
+| | Antes | Depois |
+|---|---|---|
+| Ataques com algum sinal | 10 de 10 (9 detectados, 1 prevenido) | 10 de 10 (9 detectados, 1 prevenido) |
+| Ataques com regra própria dedicada | 0 | 10 de 10 |
+
+As regras próprias melhoraram a qualidade do alerta e o contexto para o analista:
+
+- **Correlação:** o logon com sucesso e a sessão RDP depois do brute force viraram alertas de possível comprometimento, de níveis 14 e 15. Antes, apareciam como eventos sem ligação com as falhas.
+- **Severidade:** cada técnica gera um alerta de nível 8 a 15, com uma descrição do que aconteceu.
+- **Mapeamento ATT&CK:** cada alerta traz a técnica específica. O padrão, por exemplo, associa a conta nova a T1098 em vez de T1136.001.
 
 ## Arquitetura
 
@@ -31,24 +46,53 @@ Rede host-only isolada. A pt-win envia eventos do Windows, do Sysmon e do Defend
 | 9 | Dump do LSASS | T1003.001 | Prevenido | Microsoft Defender (1116/1117) | Prevenido, com alerta próprio | 100092 (13) | 2 |
 | 10 | Limpeza de logs | T1070.001 | Detectado | Security 1102 | Detectado | 100100 (12) | 1 |
 
-| | Antes | Depois |
-|---|---|---|
-| Ataques com algum sinal | 10 de 10 (9 detectados, 1 prevenido) | 10 de 10 (9 detectados, 1 prevenido) |
-| Ataques com regra própria dedicada | 0 | 10 de 10 |
+O detalhe de cada ataque, antes e depois, está em [`attacks/`](attacks/).
 
-As regras próprias melhoraram a qualidade do alerta e o contexto para o analista:
+## Destaques
 
-- **Correlação:** o logon com sucesso e a sessão RDP depois do brute force viraram alertas de possível comprometimento, de níveis 14 e 15. Antes, apareciam como eventos sem ligação com as falhas.
-- **Severidade:** cada técnica gera um alerta de nível 8 a 15, com uma descrição do que aconteceu.
-- **Mapeamento ATT&CK:** cada alerta traz a técnica específica. O padrão, por exemplo, associa a conta nova a T1098 em vez de T1136.001.
+**Brute force seguido de acesso.** As falhas de logon, o logon com sucesso e a sessão RDP viram uma sequência de alertas, até o nível 15. [Relatório](reports/01-brute-force-acesso.md).
+
+![Alertas de brute force e possível comprometimento](evidence/brute-force-comprometimento.png)
+
+**Persistência.** Conta local, chave Run e tarefa agendada, cada uma com alerta e técnica próprios. [Relatório](reports/02-persistencia.md).
+
+![Alertas de persistência](evidence/persistencia.png)
+
+**Acesso a credenciais.** A tentativa de dump do LSASS foi prevenida pelo Defender e gerou alerta de nível 13. [Relatório](reports/03-acesso-credenciais.md).
+
+![Alertas da tentativa de dump do LSASS](evidence/lsass.png)
+
+**Reteste.** Contagem de alertas por regra própria.
 
 ![Contagem de alertas das regras próprias no reteste](evidence/reteste-regras-proprias.png)
-
-O detalhe de cada ataque, antes e depois, está em [`attacks/`](attacks/).
 
 ## Regras próprias
 
 São 16 regras do Wazuh em [`detections/wazuh/local_rules.xml`](detections/wazuh/local_rules.xml), com equivalentes em [Sigma](detections/sigma/). No reteste, 12 delas dispararam. A tabela das regras, a instalação e o roteiro de reteste estão em [`detections/README.md`](detections/README.md).
+
+## Relatórios de incidente
+
+- [Brute force seguido de acesso](reports/01-brute-force-acesso.md)
+- [Persistência](reports/02-persistencia.md)
+- [Tentativa de dump do LSASS](reports/03-acesso-credenciais.md)
+
+## Como reproduzir
+
+Use somente máquinas suas, em rede isolada.
+
+1. Crie três VMs no VirtualBox, com o adaptador 1 em host-only e um adaptador NAT só para instalação:
+
+   | VM | Sistema | RAM usada |
+   |---|---|---|
+   | `pt-wazuh` (192.168.56.10) | Ubuntu Server LTS | 4 GB |
+   | `pt-win` (192.168.56.20) | Windows 11 Enterprise de avaliação | 4 GB |
+   | `pt-kali` (192.168.56.30) | Kali Linux | 1 a 1,5 GB |
+
+2. Na `pt-wazuh`, instale o Wazuh 4.14 (instalador oficial, all-in-one) e o Suricata com as regras ET Open. Libere o modo promíscuo para VMs no adaptador host-only e aplique [`detections/suricata/`](detections/suricata/) e [`servidor-suricata.conf`](detections/wazuh/servidor-suricata.conf).
+3. Na `pt-win`, instale o Sysmon com a configuração SwiftOnSecurity e o agente Wazuh. Aplique [`agente-windows.conf`](detections/wazuh/agente-windows.conf) e [`auditoria-windows.ps1`](detections/wazuh/auditoria-windows.ps1).
+4. Crie uma conta de teste com senha fraca, usada só no laboratório. Para o ataque 4, habilite o RDP para essa conta.
+5. Desconecte o NAT, tire um snapshot e execute os ataques descritos em [`attacks/`](attacks/), deixando a limpeza de logs por último.
+6. Instale as regras próprias e repita os ataques, seguindo [`detections/README.md`](detections/README.md).
 
 ## Limitações
 
@@ -58,6 +102,9 @@ São 16 regras do Wazuh em [`detections/wazuh/local_rules.xml`](detections/wazuh
 - **Comparação:** as duas rodadas não foram idênticas. No reteste, o ataque 5 usou a abreviação `-enc` em vez de `-EncodedCommand`, e as senhas do ataque 2 foram tentadas uma a uma.
 - **Escala:** são 10 técnicas, uma execução por rodada e uma única vítima. O resultado não mede a cobertura em um ambiente real.
 
-## Reproduzir
+## Próximos passos
 
-Ver `detections/` para os trechos de configuração do Wazuh (coleta de Sysmon e Defender, políticas de auditoria, regras próprias), do Sysmon (coleta opcional do acesso ao LSASS, não aplicada neste laboratório) e do Suricata (ajustes sobre a configuração padrão e leitura do `eve.json`).
+- Executar o roteiro de uso normal na VM para medir falsos positivos com atividade real.
+- Aplicar o ajuste do Sysmon (evento 10) e testar as regras 100090 e 100091.
+- Restringir a regra 100070 para não disparar em `RunNotification`.
+- Repetir as duas rodadas com comandos idênticos e mais de uma execução por técnica.
