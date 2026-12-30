@@ -1,0 +1,255 @@
+<!--
+  Regras próprias do laboratório (Wazuh 4.14.12)
+  Destino: /var/ossec/etc/rules/local_rules.xml na pt-wazuh
+
+  Numeração: 100NNx, em que NN é o número do ataque em attacks/ (01 a 10).
+  As regras aproveitam a árvore padrão do Wazuh (if_sid) e só acrescentam
+  severidade, correlação e mapeamento ATT&CK. Nenhuma regra padrão é alterada.
+-->
+
+<!-- 01 - T1046: varredura de serviços (Suricata, eve.json) -->
+<group name="lab_purple,suricata,ids,">
+
+  <rule id="100010" level="5">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature" type="pcre2">^ET SCAN </field>
+    <description>Suricata: indício de varredura de $(src_ip) contra $(dest_ip):$(dest_port) - $(alert.signature)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,</group>
+  </rule>
+
+  <!-- Uma assinatura isolada pode ser ruído; várias portas a partir da mesma origem não. -->
+  <rule id="100011" level="10" frequency="4" timeframe="120">
+    <if_matched_sid>100010</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <different_field>dest_port</different_field>
+    <description>Varredura de serviços: $(src_ip) acionou assinaturas ET SCAN em várias portas de $(dest_ip)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,</group>
+  </rule>
+
+</group>
+
+<!-- 02, 03 e 04 - T1110.001, T1078 e T1021.001: logon remoto (Security 4625 e 4624) -->
+<group name="lab_purple,windows,windows_security,">
+
+  <!--
+    A regra padrão 60204 só dispara com 8 falhas em 240 s da mesma origem.
+    Esta exige menos falhas, mas todas contra a mesma conta e de fora da máquina.
+  -->
+  <rule id="100020" level="10" frequency="4" timeframe="300">
+    <if_matched_sid>60122</if_matched_sid>
+    <field name="win.eventdata.ipAddress" type="pcre2">^(?!127\.|::1$)</field>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>Brute force: várias falhas de logon na conta $(win.eventdata.targetUserName) a partir de $(win.eventdata.ipAddress)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <rule id="100030" level="14" timeframe="600">
+    <if_sid>92651</if_sid>
+    <if_matched_sid>100020</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>Possível comprometimento: logon com sucesso na conta $(win.eventdata.targetUserName) a partir de $(win.eventdata.ipAddress) após brute force</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="100031" level="8">
+    <if_sid>92651</if_sid>
+    <field name="win.eventdata.logonType">^3$</field>
+    <field name="win.eventdata.authenticationPackageName">^NTLM$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2" negate="yes">(?i)(^ANONYMOUS LOGON$|\$$)</field>
+    <description>Logon de rede via NTLM na conta $(win.eventdata.targetUserName) a partir de $(win.eventdata.ipAddress)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="100040" level="8">
+    <if_sid>92651</if_sid>
+    <field name="win.eventdata.logonType">^10$</field>
+    <description>Acesso remoto por RDP na conta $(win.eventdata.targetUserName) a partir de $(win.eventdata.ipAddress)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1021.001</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="100041" level="15" timeframe="600">
+    <if_sid>92651</if_sid>
+    <if_matched_sid>100020</if_matched_sid>
+    <field name="win.eventdata.logonType">^10$</field>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>Possível comprometimento: sessão RDP na conta $(win.eventdata.targetUserName) a partir de $(win.eventdata.ipAddress) após brute force</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1021.001</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+</group>
+
+<!-- 05 - T1059.001: PowerShell codificado (Sysmon 1) -->
+<group name="lab_purple,windows,sysmon,">
+
+  <!--
+    A regra padrão 92057 exige que o processo pai também seja powershell.exe e não cobre
+    a forma abreviada -enc. Aqui vale qualquer pai, qualquer abreviação aceita pelo
+    PowerShell e executável renomeado (originalFileName), desde que haja Base64 em seguida.
+  -->
+  <rule id="100050" level="13">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^(powershell\.exe|pwsh\.dll)$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[-/](e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)[\s:]+[\\"']*[a-z0-9+/]{16,}={0,2}</field>
+    <description>PowerShell com comando codificado em Base64, iniciado por $(win.eventdata.parentImage)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- 06 - T1136.001: conta local (Security 4720) -->
+<group name="lab_purple,windows,windows_security,">
+
+  <rule id="100060" level="10">
+    <if_sid>60109</if_sid>
+    <field name="win.system.eventID">^4720$</field>
+    <description>Conta local $(win.eventdata.targetUserName) criada por $(win.eventdata.subjectUserName)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>adduser,account_changed,</group>
+  </rule>
+
+</group>
+
+<!-- 07 - T1547.001: chave Run (Sysmon 13) -->
+<group name="lab_purple,windows,sysmon,">
+
+  <!-- Programas legítimos (OneDrive, Edge) também gravam aqui: nível baixo, só para registro. -->
+  <rule id="100070" level="5">
+    <if_sid>92300</if_sid>
+    <field name="win.eventdata.eventType">^SetValue$</field>
+    <description>Valor gravado em chave Run por $(win.eventdata.image): $(win.eventdata.targetObject)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="100071" level="10">
+    <if_sid>92300</if_sid>
+    <field name="win.eventdata.eventType">^SetValue$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(reg|regedit|powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32)\.exe$</field>
+    <description>Persistência: $(win.eventdata.image) gravou $(win.eventdata.details) na chave Run</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- 08 - T1053.005: tarefa agendada (Security 4698) -->
+<group name="lab_purple,windows,windows_security,">
+
+  <!-- Ignora tarefas do próprio Windows: criadas pelo SYSTEM ou sob \Microsoft\. -->
+  <rule id="100080" level="8">
+    <if_sid>60228</if_sid>
+    <field name="win.eventdata.subjectUserSid" negate="yes">^S-1-5-18$</field>
+    <field name="win.eventdata.taskName" type="pcre2" negate="yes">(?i)^\\+Microsoft\\</field>
+    <description>Tarefa agendada $(win.eventdata.taskName) criada por $(win.eventdata.subjectUserName)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- 09 - T1003.001: acesso ao LSASS (Sysmon 1 e 10, Defender 1116 e 1117) -->
+<group name="lab_purple,windows,sysmon,">
+
+  <rule id="100090" level="14">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)comsvcs(\.dll)?.{0,10}(minidump|#\D?0*24)</field>
+    <description>Dump de memória via comsvcs.dll, iniciado por $(win.eventdata.parentImage)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+  </rule>
+
+  <!--
+    Depende de detections/sysmon/: a configuração SwiftOnSecurity não registra o evento 10.
+    A regra padrão 92900 só reconhece as máscaras 0x1010 e 0x40. Aqui vale qualquer máscara
+    com PROCESS_VM_READ (0x10), ou seja, penúltimo dígito hexadecimal ímpar.
+  -->
+  <rule id="100091" level="13">
+    <if_sid>61612</if_sid>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)\\lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">(?i)^0x[0-9a-f]*[13579bdf][0-9a-f]$</field>
+    <field name="win.eventdata.sourceImage" type="pcre2" negate="yes">(?i)^C:\\+(Windows\\+System32\\+(csrss|wininit|lsass|wbem\\+WmiPrvSE)\.exe|ProgramData\\+Microsoft\\+Windows Defender\\+Platform\\+[^\\]+\\+MsMpEng\.exe|Program Files\\+Windows Defender\\+MsMpEng\.exe)$</field>
+    <description>Leitura da memória do LSASS por $(win.eventdata.sourceImage) (acesso $(win.eventdata.grantedAccess))</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<group name="lab_purple,windows,windows_defender,">
+
+  <rule id="100092" level="13">
+    <if_sid>62123,62124</if_sid>
+    <regex type="pcre2">(?i)(lsass|comsvcs)</regex>
+    <description>Defender agiu contra acesso a credenciais do LSASS: $(win.eventdata.threatName)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- 10 - T1070.001: limpeza do log de Segurança (Security 1102) -->
+<group name="lab_purple,windows,windows_security,">
+
+  <!-- O ATT&CK revogou T1070.001 em 2026 em favor de T1685.005; a base do Wazuh 4.14 só conhece o antigo. -->
+  <rule id="100100" level="12">
+    <if_sid>60117,63103</if_sid>
+    <description>Log de Segurança do Windows apagado por $(win.logFileCleared.subjectUserName)</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1070.001</id>
+    </mitre>
+    <group>logs_cleared,</group>
+  </rule>
+
+</group>
