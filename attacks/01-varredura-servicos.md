@@ -19,3 +19,8 @@ Assinaturas que dispararam:
 - `ET SCAN Potential SSH Scan` (3)
 - `ET SCAN Potential VNC Scan 5800-5820` (1)
 - `GPL ICMP_INFO PING *NIX` (13)
+
+## Reteste com as regras próprias (30/12/2026)
+Resultado: **DETECTADO**
+- **100011** (nível 10), 2 alertas: `Varredura de serviços: 192.168.56.30 acionou assinaturas ET SCAN em várias portas de 192.168.56.20`
+- **100010** (nível 5), 10 alertas: um por assinatura ET SCAN, nas portas 445, 1433, 1521, 3306, 3389, 5432 e 5811

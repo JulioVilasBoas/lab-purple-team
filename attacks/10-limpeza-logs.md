@@ -9,3 +9,7 @@ Limpeza do log de eventos de Segurança do Windows, simulando a tentativa de um 
 
 ## Resultado medido: DETECTADO
 Fonte de detecção: **Windows Security** — evento `1102` (log de auditoria de segurança foi limpo), registrado como alerta no Wazuh. Esse evento é gerado pelo próprio Windows no momento da limpeza e não é apagado por ela.
+
+## Reteste com as regras próprias (30/12/2026)
+Resultado: **DETECTADO**
+- **100100** (nível 12), 1 alerta: `Log de Segurança do Windows apagado por labadmin`

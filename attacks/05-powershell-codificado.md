@@ -6,7 +6,11 @@
 ## O que foi feito
 Execução de um comando PowerShell inofensivo passado em Base64 (parâmetro `-EncodedCommand`), para simular o uso de codificação como forma de ofuscação.
 
-## Resultado medido: PARCIAL
+## Resultado medido: DETECTADO
 Fonte de detecção: **Sysmon** (evento 1) e as regras padrão do Wazuh para PowerShell.
 
-O Wazuh viu o processo e gerou alertas genéricos ("Windows PowerShell", "A process was created"), mas na configuração padrão **não sinalizou a codificação/ofuscação em si**. A detecção específica do `-EncodedCommand` (e da linha de comando longa em Base64) é feita pela regra própria 100050.
+A regra padrão 92057 (nível 12), específica para comando em Base64, disparou 2 vezes na linha de base. Ela só cobre o PowerShell iniciado por outro PowerShell e não reconhece a abreviação `-enc`. A regra própria 100050 cobre esses casos.
+
+## Reteste com as regras próprias (30/12/2026)
+Resultado: **DETECTADO**
+- **100050** (nível 13), 1 alerta: `PowerShell com comando codificado em Base64, iniciado por C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`

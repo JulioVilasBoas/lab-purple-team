@@ -14,3 +14,7 @@ Pré-condição: na configuração padrão o RDP estava **desligado**. Para o te
 Fontes de detecção:
 - **Windows Security** — evento `4624` com tipo de logon 10 (logon remoto interativo).
 - **Suricata** — `ET INFO RDP - Response To External Host` (6).
+
+## Reteste com as regras próprias (30/12/2026)
+Resultado: **DETECTADO**, agora ligado ao brute force anterior
+- **100041** (nível 15), 1 alerta: `Possível comprometimento: sessão RDP na conta labalvo a partir de 192.168.56.30 após brute force`
